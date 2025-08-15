@@ -1,0 +1,216 @@
+<!--
+Simple, colorful, single-file HTML page for a TikTok-only "like4like" style site.
+How to use:
+  1) Open this file in a text editor.
+  2) Change the owner link by editing the `OWNER_LINK` constant inside the <script> near the top.
+  3) Save as .html and open in a browser or upload to GitHub Pages / Netlify to publish.
+Notes & limitations:
+  - This is a static single-file site. The "pinned" owner link is set in the file and visible to everyone.
+  - Preventing other people from adding adverts or links requires server-side user accounts & authentication.
+    This file demonstrates the UI; to fully lock editing you must host with a backend.
+  - For a quick private change, open the file and update the OWNER_LINK directly.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TikBoost — Free TikTok-only Boost</title>
+  <style>
+    :root{
+      --bg1: #ff9a9e; /* pink */
+      --bg2: #fad0c4; /* peach */
+      --card:#ffffffee;
+      --accent:#111827;
+      --muted:#555;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:900px}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .logo{background:linear-gradient(90deg,#00f260,#0575e6);color:white;padding:10px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+    h1{margin:0;font-size:20px;color:var(--accent)}
+    p.lead{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);padding:14px;border-radius:14px;box-shadow:0 6px 18px rgba(15,15,15,0.06)}
+
+    /* Owner pinned link */
+    .owner-link{display:flex;flex-direction:column;gap:8px}
+    .owner-link a{display:block;padding:12px;border-radius:10px;background:linear-gradient(90deg,#25D366,#128C7E);color:white;text-decoration:none;font-weight:700;text-align:center}
+    .owner-note{font-size:12px;color:var(--muted);}
+
+    /* TikTok list */
+    .profiles{display:flex;flex-direction:column;gap:10px}
+    .profile{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:1px dashed #eee}
+    .profile .avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,#F2994A,#F2C94C);display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+    .profile .meta{flex:1}
+    .profile .meta b{display:block}
+    .profile .actions{display:flex;gap:8px}
+    .btn{padding:8px 10px;border-radius:8px;border:none;background:#111827;color:white;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid #eee}
+
+    /* small footer */
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--muted)}
+
+    /* admin area */
+    .admin{margin-top:12px}
+    .admin input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd}
+
+    /* colorful dot */
+    .dot{width:14px;height:14px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,0.08)}
+    .dot.pink{background:#FF6B6B}
+    .dot.yellow{background:#FFD93D}
+    .dot.blue{background:#4DABF7}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">TikBoost</div>
+      <div>
+        <h1>Quick TikTok-only share & follow hub</h1>
+        <p class="lead">Colorful, simple, and fast. One pinned site link is shown to every visitor.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3 style="margin-top:0">Featured TikTok profiles</h3>
+          <div class="profiles" id="profiles">
+            <!-- JS will populate profiles list -->
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="addSample">Add sample profiles</button>
+            <button class="btn ghost" id="clearProfiles">Clear</button>
+          </div>
+
+          <footer>
+            <div>Made simple • No third-party ads in this template</div>
+            <div style="display:flex;gap:8px;align-items:center"><span class="dot pink"></span><span class="dot yellow"></span><span class="dot blue"></span></div>
+          </footer>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin-top:0">How it works</h3>
+          <ol style="padding-left:18px;color:var(--muted);font-size:14px">
+            <li>Add TikTok profile links (or let users click existing ones).</li>
+            <li>The owner link (below) is pinned and visible to every visitor.</li>
+            <li>No ad slots are provided in this static template — host it as your official page.</li>
+          </ol>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card owner-link">
+          <h3 style="margin:0">Pinned owner link</h3>
+          <div class="owner-note">This link is visible to everyone. To change it, the site owner must edit the file (instructions below).</div>
+          <!-- Visible owner link (set from JS) -->
+          <a href="#" id="ownerLink" target="_blank" rel="noopener noreferrer">Your website (set OWNER_LINK)</a>
+
+          <div class="admin">
+            <label style="font-size:12px;color:var(--muted)">Quick admin (client-side):</label>
+            <input type="text" id="adminLinkInput" placeholder="Paste your website URL here">
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" id="setLinkBtn">Set pinned link (temp)</button>
+              <button class="btn ghost" id="copyLinkBtn">Copy</button>
+            </div>
+            <div style="margin-top:8px;font-size:12px;color:var(--muted)">Note: "Set pinned link" changes the link for the current visitor only (client-side). To make permanent, edit the OWNER_LINK variable inside the HTML file.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0">Visitor tools</h3>
+          <p class="lead">Simple actions viewers can use to interact with TikTok profiles below: open profile, open in app, copy link.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /* OWNER LINK: change this to your website before publishing */
+    const OWNER_LINK = "https://your-website.example/";
+
+    // Sample TikTok-friendly profiles array. Replace or extend.
+    const SAMPLE = [
+      {name:"TikTok Star 1", handle:"tiktokuser1", url:"https://www.tiktok.com/@tiktokuser1"},
+      {name:"Creator 2", handle:"creator2", url:"https://www.tiktok.com/@creator2"},
+      {name:"Funny Clips", handle:"funny_clips", url:"https://www.tiktok.com/@funny_clips"}
+    ];
+
+    // Initialize owner link
+    const ownerLinkEl = document.getElementById('ownerLink');
+    function setOwnerLink(url){
+      if(!url) url = OWNER_LINK;
+      ownerLinkEl.href = url;
+      ownerLinkEl.textContent = url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+    }
+    setOwnerLink();
+
+    // Profiles handling (client-only)
+    const profilesEl = document.getElementById('profiles');
+    let profiles = [];
+
+    function renderProfiles(){
+      profilesEl.innerHTML = '';
+      if(profiles.length===0){
+        profilesEl.innerHTML = '<div style="color:var(--muted)">No profiles yet. Click "Add sample profiles" to start.</div>';
+        return;
+      }
+      profiles.forEach(p=>{
+        const el = document.createElement('div'); el.className='profile';
+        el.innerHTML = `
+          <div class="avatar">${p.name.charAt(0).toUpperCase()}</div>
+          <div class="meta"><b>${p.name}</b><div style="font-size:13px;color:var(--muted)">@${p.handle}</div></div>
+          <div class="actions">
+            <button class="btn" onclick="openProfile('${encodeURIComponent(p.url)}')">Open</button>
+            <button class="btn ghost" onclick="copyToClipboard('${p.url}')">Copy</button>
+          </div>`;
+        profilesEl.appendChild(el);
+      });
+    }
+
+    function openProfile(urlEncoded){
+      try{
+        const url = decodeURIComponent(urlEncoded);
+        // open in new tab; users on mobile can open in app
+        window.open(url,'_blank');
+      }catch(e){console.error(e)}
+    }
+
+    function copyToClipboard(text){
+      navigator.clipboard?.writeText(text).then(()=>{
+        alert('Link copied to clipboard');
+      }).catch(()=>{prompt('Copy this link', text)});
+    }
+
+    // Buttons
+    document.getElementById('addSample').addEventListener('click', ()=>{profiles = SAMPLE.slice(); renderProfiles();});
+    document.getElementById('clearProfiles').addEventListener('click', ()=>{profiles=[];renderProfiles();});
+
+    // Admin quick set (client-only temporary)
+    document.getElementById('setLinkBtn').addEventListener('click', ()=>{
+      const v = document.getElementById('adminLinkInput').value.trim();
+      if(!v) return alert('Paste your URL first');
+      let u = v;
+      if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      setOwnerLink(u);
+      alert('Pinned link set for your session (not permanent). To make permanent, edit OWNER_LINK in the HTML file.');
+    });
+    document.getElementById('copyLinkBtn').addEventListener('click', ()=>{
+      copyToClipboard(ownerLinkEl.href);
+    });
+
+    // Render initial state
+    renderProfiles();
+
+    // Simple safety: prevent accidental form submissions
+    window.addEventListener('submit', e=>e.preventDefault());
+  </script>
+</body>
+</html>
